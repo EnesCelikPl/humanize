@@ -109,3 +109,45 @@ def naturalsize(
     space = "" if gnu else " "
     ret: str = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])
     return ret
+
+
+def naturalrate(
+    value: float | str,
+    seconds: float = 1.0,
+    binary: bool = False,
+    gnu: bool = False,
+    format: str = "%.1f",
+) -> str:
+    """Format a byte transfer rate as a human-readable size per second.
+
+    Examples:
+        ```pycon
+        >>> naturalrate(1_500_000, seconds=2)
+        '750.0 kB/s'
+        >>> naturalrate(1_048_576, seconds=2, binary=True)
+        '512.0 KiB/s'
+        ```
+
+    Args:
+        value (int, float, str): Number of bytes transferred.
+        seconds (int, float): Elapsed time in seconds; must be positive and finite.
+        binary (bool): Use binary units such as KiB instead of decimal units.
+        gnu (bool): Use GNU-style binary suffixes such as K and M.
+        format (str): Formatter passed to :func:`naturalsize`.
+
+    Returns:
+        str: Human-readable byte rate ending in ``/s``.
+
+    Raises:
+        ValueError: If bytes are negative or non-finite, or seconds are not positive
+            and finite.
+    """
+    import math
+
+    byte_count = float(value)
+    elapsed = float(seconds)
+    if not math.isfinite(byte_count) or byte_count < 0:
+        raise ValueError("value must be a non-negative finite byte count")
+    if not math.isfinite(elapsed) or elapsed <= 0:
+        raise ValueError("seconds must be a positive finite duration")
+    return naturalsize(byte_count / elapsed, binary=binary, gnu=gnu, format=format) + "/s"

@@ -101,3 +101,18 @@ def test_naturalsize(test_args: list[int] | list[int | bool], expected: str) -> 
         test_args[0] = f"-{test_args[0]}"
 
     assert humanize.naturalsize(*test_args) == "-" + expected
+
+
+def test_naturalrate_decimal_and_binary() -> None:
+    assert humanize.naturalrate(1_500_000, seconds=2) == "750.0 kB/s"
+    assert humanize.naturalrate(1_048_576, seconds=2, binary=True) == "512.0 KiB/s"
+    assert humanize.naturalrate(3_000, seconds=1, gnu=True) == "2.9K/s"
+
+
+def test_naturalrate_rejects_invalid_inputs() -> None:
+    with pytest.raises(ValueError, match="positive finite duration"):
+        humanize.naturalrate(10, seconds=0)
+    with pytest.raises(ValueError, match="positive finite duration"):
+        humanize.naturalrate(10, seconds=float("inf"))
+    with pytest.raises(ValueError, match="non-negative finite byte count"):
+        humanize.naturalrate(-1)
